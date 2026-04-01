@@ -1,12 +1,12 @@
 
 CC=gcc
 
-INCLUDE= my_block_struct.h my_core_logic.h my_malloc.h
-SOURCE=main.c
+INCLUDE= my_allocator.h my_malloc.h
+SOURCE= test.c
 
 FLAGES= -Wall -g
 
-main: $(INCLUDE) $(SOURCE)
+test: $(INCLUDE) $(SOURCE)
 	$(CC) $^ $(FLAGES) -o $@
 
 # = = = = = = =
@@ -15,5 +15,5 @@ main: $(INCLUDE) $(SOURCE)
 	clean
 
 clean:
-	rm main
+	rm test
 

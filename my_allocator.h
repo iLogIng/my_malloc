@@ -8,6 +8,24 @@
 //
 // 主要是为了构建空闲链表
 
+/* 块标记 */
+
+/** 块未被使用 */
+#define BLOCK_FLAGE_UNUSE 0
+/** 块正在使用 */
+#define BLOCK_FLAGE_USING 1
+
+/**
+ * 块大小，标记
+ */
+typedef union size_flage_t {
+    size_t size_flage;
+    struct {
+        size_t size     :   (sizeof(size_t)*8 - 1);
+        size_t flage    :   1;
+    };
+} size_flage_t; // size 一定为偶数（因为需要对齐）所以使用低 1 位作为空闲块标记
+
 /*
  * #mem_block_head_t#
  * +----------------+
@@ -19,9 +37,10 @@
  *
 */
 typedef struct mem_block_head_t {
+    // [head]
+    size_flage_t size_flage;
     struct mem_block_head_t *prev;
     struct mem_block_head_t *next;
-    size_t size;
 } mem_block_head_t;
 
 /*
@@ -29,13 +48,15 @@ typedef struct mem_block_head_t {
  * +------------+
  * | block_head |               [mem_block_head_t]      // 块头
  * | body       |               [void]                  // 有效载荷大小 = 块大小 - 块头大小
- * |            |
+ * | block_foot |               [size_flage_t]          // 块脚
  * +------------+
  *
 */
 typedef struct mem_block_t {
+    // [head]
     struct mem_block_head_t block_head;
-    // body
+    // [body]
+    // [foot]
 } mem_block_t;
 
 
