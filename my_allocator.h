@@ -8,24 +8,6 @@
 //
 // 主要是为了构建空闲链表
 
-/* 块标记 */
-
-/** 块未被使用 */
-#define BLOCK_FLAGE_UNUSE 0
-/** 块正在使用 */
-#define BLOCK_FLAGE_USING 1
-
-/**
- * 块大小，标记
- */
-typedef union size_flage_t {
-    size_t size_flage;
-    struct {
-        size_t size     :   (sizeof(size_t)*8 - 1);
-        size_t flage    :   1;
-    };
-} size_flage_t; // size 一定为偶数（因为需要对齐）所以使用低 1 位作为空闲块标记
-
 /*
  * #mem_block_head_t#
  * +----------------+
@@ -38,7 +20,7 @@ typedef union size_flage_t {
 */
 typedef struct mem_block_head_t {
     // [head]
-    size_flage_t size_flage;
+    size_t size_flag;
     struct mem_block_head_t *prev;
     struct mem_block_head_t *next;
 } mem_block_head_t;
@@ -48,7 +30,7 @@ typedef struct mem_block_head_t {
  * +------------+
  * | block_head |               [mem_block_head_t]      // 块头
  * | body       |               [void]                  // 有效载荷大小 = 块大小 - 块头大小
- * | block_foot |               [size_flage_t]          // 块脚
+ * | block_foot |               [size_t]          // 块脚
  * +------------+
  *
 */
@@ -59,6 +41,40 @@ typedef struct mem_block_t {
     // [foot]
 } mem_block_t;
 
+/* 块标记 */
+
+/** 块未被使用 */
+#define BLOCK_FLAG_UNUSE 0
+/** 块正在使用 */
+#define BLOCK_FLAG_USING 1
+
+/* 块元信息宏 */
+
+/** 块大小掩码 */
+#define BLOCK_SIZE_MASK (~(size_t)0x1)
+/** 块标记掩码 */
+#define BLOCK_FLAG_MASK 0x1
+/** 获取块大小 */
+#define GET_SIZE(header) ((header)->size_flag & BLOCK_SIZE_MASK)
+/** 设置块大小 */
+#define SET_SIZE(header, sz) ((header)->size_flag = (sz))
+/** 获取块标记 */
+#define GET_FLAG(header) ((header)->size_flag & BLOCK_FLAG_MASK)
+/** 设置块标记 */
+#define SET_FLAG(header, fl) ((header)->size_flag = ((header)->size_flag & ~BLOCK_FLAG_MASK) | (fl))
+
+
+/* 块部分获取 */
+
+/** 块头 */
+#define BLOCK_HEAD(block) (mem_block_head_t*)(block)
+/** 块体 */
+#define BLOCK_BODY(block) ((char*)(block) + sizeof(mem_block_head_t))
+/** 块脚 */
+#define BLOCK_FOOT(block) ((char*)(block) + GET_SIZE(BLOCK_HEAD(block)) - sizeof(size_t))
+
+/** 最小块大小 */
+#define MIN_BLOCK_SIZE (sizeof(mem_block_head_t) + sizeof(size_t))
 
 /*
  * 需要一个 空闲链表
@@ -67,6 +83,9 @@ typedef struct mem_block_t {
 */
 
 /* 内部函数声明 */
+
+// 初始化
+static void init_allocator();
 
 // 扩展堆函数
 void extend_heap(size_t size);
