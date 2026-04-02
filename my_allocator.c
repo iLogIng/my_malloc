@@ -1,3 +1,5 @@
+#include <stdlib.h>
+
 #include "my_allocator.h"
 
 #define DEFAULT_PAGE_SIZE 4096
@@ -90,7 +92,7 @@ void extend_heap(size_t size) {
     size_t *foot = (size_t*)BLOCK_FOOT(block);
     *foot = alloc_size;
 
-    insert_into_free_list(&block->block_head);
+    insert_into_free_list(block);
 
     // 尝试合并相邻块
     coalesce(block);
@@ -136,7 +138,7 @@ void split_block(mem_block_t *block, size_t asize) {
         }
 
         // 将拆分块插入空闲链表
-        insert_into_free_list(&next_block->block_head);
+        insert_into_free_list(next_block);
     }
 }
 

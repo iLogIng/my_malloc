@@ -1,13 +1,15 @@
 
 CC=gcc
 
-INCLUDE= my_allocator.h my_malloc.h
-SOURCE= test.c
+OBJS= my_allocator.o my_malloc.o test.o
 
 FLAGES= -Wall -g
 
-test: $(INCLUDE) $(SOURCE)
+test: $(OBJS)
 	$(CC) $^ $(FLAGES) -o $@
+
+%.o: %.c
+	$(CC) $(FLAGES) -c $< -o $@
 
 # = = = = = = =
 
@@ -15,5 +17,5 @@ test: $(INCLUDE) $(SOURCE)
 	clean
 
 clean:
-	rm test
+	rm test *.o
 

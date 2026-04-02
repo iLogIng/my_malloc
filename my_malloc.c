@@ -1,10 +1,7 @@
-#ifndef MY_MALLOC_C
-#define MY_MALLOC_C
-
 #include <string.h>
 
-#include "my_malloc.h"
 #include "my_allocator.h"
+#include "my_malloc.h"
 
 // 16字节对齐
 #define ALIGNMENT 16
@@ -84,4 +81,3 @@ void my_free(void *ptr) {
     coalesce(block);
 }
 
-#endif
