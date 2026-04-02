@@ -57,6 +57,11 @@
     - **my_free**
         - 释放内存
 
+## TODO
+
+1. 提供内存对齐
+2. 添加线程安全支持（基于 LINUX 的 POSIX 线程接口）
+
 ## 快速开始 Getting Start
 
 > **>= C98**
