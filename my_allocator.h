@@ -85,7 +85,7 @@ typedef struct mem_block_t {
 /* 内部函数声明 */
 
 // 初始化
-static void init_allocator();
+void init_allocator();
 
 // 扩展堆函数
 void extend_heap(size_t size);

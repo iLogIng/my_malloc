@@ -19,8 +19,34 @@ static mem_block_head_t
 
 /* = = = = = = = = = = = = = = = = = = */
 
+/** 从空闲链表中移除块 */
+static void remove_from_free_list(mem_block_t *block) {
+    mem_block_head_t *head = &block->block_head;
+    if (head->prev) {
+        head->prev->next = head->next;
+    } else {
+        free_list = head->next;
+    }
+    if (head->next) {
+        head->next->prev = head->prev;
+    }
+    head->prev = NULL;
+    head->next = NULL;
+}
+
+/** 头插法块插入 */
+static void insert_into_free_list(mem_block_t *block) {
+    mem_block_head_t *head = &block->block_head;
+    head->prev = NULL;
+    head->next = free_list;
+    if (free_list) {
+        free_list->prev = head;
+    }
+    free_list = head;
+}
+
 /** 初始化函数 */
-static void init_allocator() {
+void init_allocator() {
     if (heap_start != NULL)
         return;
     // 调用 sbrk 获取一个页面大小
@@ -64,12 +90,7 @@ void extend_heap(size_t size) {
     size_t *foot = (size_t*)BLOCK_FOOT(block);
     *foot = alloc_size;
 
-    // 将新块插入空闲链表，头插法
-    block->block_head.prev = NULL;
-    block->block_head.next = free_list;
-    if (free_list)
-        free_list->prev = &block->block_head;
-    free_list = &block->block_head;
+    insert_into_free_list(&block->block_head);
 
     // 尝试合并相邻块
     coalesce(block);
@@ -115,38 +136,8 @@ void split_block(mem_block_t *block, size_t asize) {
         }
 
         // 将拆分块插入空闲链表
-        next_block->block_head.prev = NULL;
-        next_block->block_head.next = free_list;
-        if (free_list)
-            free_list->prev = &next_block->block_head;
-        free_list = &next_block->block_head;
+        insert_into_free_list(&next_block->block_head);
     }
-}
-
-/** 从空闲链表中移除块 */
-static void remove_from_free_list(mem_block_t *block) {
-    mem_block_head_t *head = &block->block_head;
-    if (head->prev) {
-        head->prev->next = head->next;
-    } else {
-        free_list = head->next;
-    }
-    if (head->next) {
-        head->next->prev = head->prev;
-    }
-    head->prev = NULL;
-    head->next = NULL;
-}
-
-/** 头插法块插入 */
-static void insert_into_free_list(mem_block_t *block) {
-    mem_block_head_t *head = &block->block_head;
-    head->prev = NULL;
-    head->next = free_list;
-    if (free_list) {
-        free_list->prev = head;
-    }
-    free_list = head;
 }
 
 /** 合并块  */
@@ -190,8 +181,10 @@ void coalesce(mem_block_t *block) {
     size_t *foot = (size_t*)BLOCK_FOOT(merged);
     *foot = size;
 
-    /* 4. 将合并后的块插入空闲链表 */
+    /** 3. 将原块从空闲链表中移除*/
     remove_from_free_list(merged);
+
+    /** 4. 将合并后的块插入空闲链表 */
     insert_into_free_list(merged);
 }
 
