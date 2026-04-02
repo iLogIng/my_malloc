@@ -9,6 +9,10 @@
 static void
 *heap_start = NULL;
 
+/** 堆结束地址 */
+static void
+*heap_end = NULL;
+
 /** 空闲链表表头指针 */
 static mem_block_head_t
 *free_list = NULL;
@@ -21,9 +25,11 @@ static void init_allocator() {
         return;
     // 调用 sbrk 获取一个页面大小
     heap_start = sbrk(DEFAULT_PAGE_SIZE);
-    // 无足够空间 0xFF FF FF FF FF FF FF FF
+    // 无足够空间
     if (heap_start == HAS_NO_ENOUGH_PLACE)
         exit(1);
+    // 跟新结束地址
+    heap_end = (char*)heap_start + DEFAULT_PAGE_SIZE;
 
     // 将申请的整个区域初始化为一个空闲块
     mem_block_t *block = (mem_block_t*)heap_start;
@@ -48,6 +54,8 @@ void extend_heap(size_t size) {
     void *new_heap = sbrk(alloc_size);
     if (new_heap == HAS_NO_ENOUGH_PLACE)
         return;
+    // 跟新结束地址
+    heap_end = (char*)new_heap + alloc_size;
 
     // 初始化新块
     mem_block_t *block = (mem_block_t*)new_heap;
@@ -115,8 +123,77 @@ void split_block(mem_block_t *block, size_t asize) {
     }
 }
 
-// 合并块
-void coalesce(mem_block_t *block) {
-
+/** 从空闲链表中移除块 */
+static void remove_from_free_list(mem_block_t *block) {
+    mem_block_head_t *head = &block->block_head;
+    if (head->prev) {
+        head->prev->next = head->next;
+    } else {
+        free_list = head->next;
+    }
+    if (head->next) {
+        head->next->prev = head->prev;
+    }
+    head->prev = NULL;
+    head->next = NULL;
 }
+
+/** 头插法块插入 */
+static void insert_into_free_list(mem_block_t *block) {
+    mem_block_head_t *head = &block->block_head;
+    head->prev = NULL;
+    head->next = free_list;
+    if (free_list) {
+        free_list->prev = head;
+    }
+    free_list = head;
+}
+
+/** 合并块  */
+/**
+ * 1. 检测并合并 前 后 块
+ * 2. 更新合并后的块元信息
+ * 3. 移除空闲链表中的相应块
+ * 4. 将合并后的块加入空闲链表
+ */
+void coalesce(mem_block_t *block) {
+    // 当前块的大小
+    size_t size = GET_SIZE(&block->block_head);
+    // 合并后的块地址
+    mem_block_t *merged = block;
+
+    /** 1.1 向前合并 */
+    if ((char*)block > (char*)heap_start) {
+        size_t *prev_foot = (size_t*)((char*)block - sizeof(size_t));
+        size_t prev_size = *prev_foot & BLOCK_SIZE_MASK;
+        if ((*prev_foot & BLOCK_FLAG_MASK) == BLOCK_FLAG_UNUSE) {
+            mem_block_t *prev_block = (mem_block_t*)((char*)block - prev_size);
+            remove_from_free_list(prev_block);
+            size += prev_size;
+            merged = prev_block;
+        }
+    }
+
+    /** 1.2 向后合并 */
+    char *next_addr = (char*)merged + size;
+    if (next_addr < (char*)heap_end) {
+        mem_block_t *next_block = (mem_block_t*)next_addr;
+        if (GET_FLAG(&next_block->block_head) == BLOCK_FLAG_UNUSE) {
+            size_t next_size = GET_SIZE(&next_block->block_head);
+            remove_from_free_list(next_block);
+            size += next_size;
+        }
+    }
+
+    /** 2. 更新合并后块元信息 */
+    SET_SIZE(&merged->block_head, size);
+    size_t *foot = (size_t*)BLOCK_FOOT(merged);
+    *foot = size;
+
+    /* 4. 将合并后的块插入空闲链表 */
+    remove_from_free_list(merged);
+    insert_into_free_list(merged);
+}
+
+
 

@@ -30,7 +30,7 @@ typedef struct mem_block_head_t {
  * +------------+
  * | block_head |               [mem_block_head_t]      // 块头
  * | body       |               [void]                  // 有效载荷大小 = 块大小 - 块头大小
- * | block_foot |               [size_t]          // 块脚
+ * | block_foot |               [size_t]                // 块脚
  * +------------+
  *
 */
