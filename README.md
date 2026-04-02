@@ -14,14 +14,21 @@
 
 ## 功能特性 Features
 
+> 暂时未处理内存对齐问题
+>
+
 - **块结构**
     > ***my_allocator.h***
     >
     - **struct mem_block_t**
-        - **struct mem_block_head_t**
-            - **next_head**
-            - **size**
-        - **body**
+        - **\[head\]**
+            - **struct mem_block_head_t**
+                - **next_head**
+                - **size**
+        - **\[body\]**
+            - 分配的内存空间
+        - **\[foot\]**
+            - **size_t** size | flag
 
 - **分配器核心逻辑**
     > ***my_allocator.h***
@@ -41,15 +48,35 @@
     > ***my_malloc.h***
     >
     - **my_malloc**
+        - 分配内存
+    - **my_calloc**
+        - 分配内存并初始化
+    - **my_realloc**
+        - 扩展内存
     - **my_free**
+        - 释放内存
 
 ## 快速开始 Getting Start
 
 > **>= C98**
+>
+
+**构建可执行测试文件**
+```bash
+$ make test
+```
 
 ## 文件结构
 
 ```text
+.
+├── makefile
+├── my_allocator.c
+├── my_allocator.h
+├── my_malloc.c
+├── my_malloc.h
+├── README.md
+└── test.c
 ```
 
 ## END

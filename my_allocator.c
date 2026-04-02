@@ -124,20 +124,11 @@ void split_block(mem_block_t *block, size_t asize) {
         size_t *foot = (size_t*)BLOCK_FOOT(next_block);
         *foot = remain_size;
         SET_SIZE(&block->block_head, asize);
+        size_t *new_foot = (size_t*)BLOCK_FOOT(block);
+        *new_foot = asize;
 
-        // 调整空闲链表：将原块从链表中移除，插入剩余块
-        // 若原块在空闲链表中，先移除原块
-        if (block->block_head.prev) {
-            block->block_head.prev->next = block->block_head.next;
-        }
-        else {
-            free_list = block->block_head.next;
-        }
-        if (block->block_head.next) {
-            block->block_head.next->prev = block->block_head.prev;
-        }
+        remove_from_free_list(block);
 
-        // 将拆分块插入空闲链表
         insert_into_free_list(next_block);
     }
 }

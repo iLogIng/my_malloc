@@ -3,13 +3,13 @@ CC=gcc
 
 OBJS= my_allocator.o my_malloc.o test.o
 
-FLAGES= -Wall -g
+CFLAGS= -Wall -g
 
 test: $(OBJS)
-	$(CC) $^ $(FLAGES) -o $@
+	$(CC) $^ $(CFLAGS) -o $@
 
 %.o: %.c
-	$(CC) $(FLAGES) -c $< -o $@
+	$(CC) $(CFLAGS) -c $< -o $@
 
 # = = = = = = =
 
