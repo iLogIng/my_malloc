@@ -14,20 +14,24 @@ static pthread_mutex_t alloc_mutex = PTHREAD_MUTEX_INITIALIZER;
 
 void *my_malloc(size_t size) {
     ALLOC_MUTEX_LOCK();
-    if(size == 0)
+    if(size == 0) {
+        ALLOC_MUTEX_UNLOCK();
         return NULL;
+    }
 
     init_allocator();
 
     size_t aligned_size = ALIGN(size);
     size_t asize = aligned_size + sizeof(mem_block_head_t) + sizeof(size_t);
-    if (asize < MIN_BLOCK_SIZE) asize = MIN_BLOCK_SIZE;
+    if (asize < MIN_BLOCK_SIZE)
+        asize = MIN_BLOCK_SIZE;
 
     mem_block_t *block = find_fit(asize);
     if (block == NULL) {
         extend_heap(asize);
         block = find_fit(asize);
         if (block == NULL) {
+            ALLOC_MUTEX_UNLOCK();
             return NULL;
         }
     }
