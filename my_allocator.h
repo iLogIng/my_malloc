@@ -23,6 +23,7 @@ typedef struct mem_block_head_t {
     size_t size_flag;
     struct mem_block_head_t *prev;
     struct mem_block_head_t *next;
+    char padding[8];                    // 占位，保证 16字节 对齐
 } mem_block_head_t;
 
 /*

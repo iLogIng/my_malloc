@@ -1,5 +1,8 @@
 #include <stdlib.h>
 
+#include <assert.h>
+static_assert(sizeof(mem_block_head_t) % 16 == 0, "Block header is not aligned to 16 bytes");
+
 #include "my_allocator.h"
 
 #define DEFAULT_PAGE_SIZE 4096
