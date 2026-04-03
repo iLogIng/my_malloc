@@ -15,6 +15,12 @@
 
 -----
 
+## TODO
+
+- [x] 添加内存对齐支持
+- [x] 添加线程安全支持
+
+
 ## 功能特性 Features
 
 > 1. 暂未提供线程安全的操作方式
@@ -59,10 +65,36 @@
     - **my_free**
         - 释放内存
 
-## TODO
+### 内存对齐
 
-1. 提供内存对齐
-2. 添加线程安全支持（基于 LINUX 的 POSIX 线程接口）
+基于 **<assert.h>** 头文件
+
+在 ***my_alloctor.c*** 文件中添加静态断言支持
+
+对 ***mem_block_head_t*** 中，添加 ***char padding\[8\]*** 进行占位，扩展为 16字节
+
+### 线程安全
+
+基于 ***<pthread.h>*** 头文件
+
+实现基础
+
+```cpp
+#include <pthread.h>
+
+static pthread_mutex_t alloc_mutex = PTHREAD_MUTEX_INITIALIZER;
+
+#define ALLOC_MUTEX_LOCK()      pthread_mutex_lock(&alloc_mutex)
+#define ALLOC_MUTEX_UNLOCK()    pthread_mutex_unlock(&alloc_mutex)
+```
+
+在对外接口中添加互斥锁，而非在内部函数中进行锁控制
+
+- ***my_malloc.h***
+    - **my_malloc**
+    - **my_calloc**
+    - **my_realloc**
+    - **my_free**
 
 ## 快速开始 Getting Start
 

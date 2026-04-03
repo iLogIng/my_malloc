@@ -14,5 +14,8 @@ int main() {
     my_free(p1);
     my_free(p2);
 
+    void *p = my_malloc(1);
+    printf("Address: %p, alignment: %lu\n", p, (unsigned long)p % 16);
+
     return 0;
 }
