@@ -95,8 +95,6 @@ void extend_heap(size_t size) {
     size_t *foot = (size_t*)BLOCK_FOOT(block);
     *foot = alloc_size;
 
-    insert_into_free_list(block);
-
     // 尝试合并相邻块
     coalesce(block);
 }
@@ -133,6 +131,9 @@ void split_block(mem_block_t *block, size_t asize) {
         remove_from_free_list(block);
 
         insert_into_free_list(next_block);
+    }
+    else {
+        remove_from_free_list(block);
     }
 }
 
@@ -176,9 +177,6 @@ void coalesce(mem_block_t *block) {
     SET_SIZE(&merged->block_head, size);
     size_t *foot = (size_t*)BLOCK_FOOT(merged);
     *foot = size;
-
-    /** 3. 将原块从空闲链表中移除*/
-    remove_from_free_list(merged);
 
     /** 4. 将合并后的块插入空闲链表 */
     insert_into_free_list(merged);

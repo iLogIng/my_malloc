@@ -93,9 +93,9 @@ void test_calloc_realloc() {
     test_pass("calloc and realloc");
 }
 
-/** 压力测试：随机分配释放 */
 // 操作数宏
 #define N_OPS 10000
+/** 压力测试：随机分配释放 */
 void test_random_stress() {
     void *ptrs[N_OPS / 2] = {0};
     int idx = 0;
@@ -121,7 +121,6 @@ void test_random_stress() {
     test_pass("random stress (10k ops)");
 }
 
-/** 多线程并发测试 */
 // 线程数量宏
 #define THREAD_COUNT 4
 // 每线程操作
@@ -151,7 +150,7 @@ static void *thread_worker(void *arg) {
     return NULL;
 }
 
-// 多线程测试
+/** 多线程并发测试 */
 void test_multithread() {
     pthread_t threads[THREAD_COUNT];
     srand(0x1234);
